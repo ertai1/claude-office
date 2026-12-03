@@ -27,33 +27,33 @@ const CUT = '#fffaf0'
 
 const ROOMS = {
   library: { label: '대도서관', en: 'GRAND LIBRARY', icon: '📜', note: '파일 읽기 · 검색', gate: 'right', floor: '#c9965c', wall: '#efe2c4' },
-  meeting: { label: '작전지휘소', en: 'WAR ROOM', icon: '🗺️', note: '계획 · 할 일 · 스킬', gate: 'right', floor: '#cdb084', wall: '#f1e4c8' },
+  lab: { label: '연금술 공방', en: 'ALCHEMY LAB', icon: '⚗️', note: '스크립트 · 시험 · 빌드 실행', gate: 'right', floor: '#8c86a0', wall: '#d8d0e8' },
   dev: { label: '대장간', en: 'FORGE', icon: '⚒️', note: '코드 작성 · 수정', gate: 'right', floor: '#8e877c', wall: '#a89e8f' },
   lounge: { label: '주점', en: 'TAVERN', icon: '🍺', note: '30분 넘게 조용함 · 3시간 뒤 자러 감', gate: 'bottom', floor: '#a9743f', wall: '#ecd8b0' },
-  desk: { label: '타운홀', en: 'TOWN HALL', icon: '🏛️', note: '질문 · 에이전트 호출 · 답변', gate: 'bottom', floor: '#e8e0cc', wall: '#f3ead2' },
-  server: { label: '무기고', en: 'ARMORY', icon: '⚔️', note: '명령 실행 · git', gate: 'bottom', floor: '#9b968c', wall: '#a7a297' },
-  info: { label: '정찰소', en: 'SCOUT POST', icon: '🔭', note: '웹 · 외부 도구', gate: 'bottom', floor: '#bb8f5c', wall: '#ead9b2' },
+  desk: { label: '타운홀', en: 'TOWN HALL', icon: '🏛️', note: '질문 · 에이전트 · 웹 · 스킬 · 계획', gate: 'bottom', floor: '#e8e0cc', wall: '#f3ead2' },
+  server: { label: '무기고', en: 'ARMORY', icon: '⚔️', note: 'git · svn · 프로세스 · 정리', gate: 'bottom', floor: '#9b968c', wall: '#a7a297' },
+  guild: { label: '탐험가 길드', en: "EXPLORERS' GUILD", icon: '🧭', note: '셸로 파일 읽기 · 찾기', gate: 'bottom', floor: '#bb8f5c', wall: '#ead9b2' },
   elevator: { label: '차원 포탈', en: 'PORTAL', icon: '🌀', note: '서브에이전트 소환 · 귀환', gate: 'right', floor: '#7e8099', wall: '#77788f' },
 }
 const PLAZA = { label: '광장', en: 'PLAZA', icon: '⛲', note: '마을 한가운데 쉼터' }
 const FURNITURE = {
   library: [[6, 22, 20, 118, 'shelfL'], [24, 6, 138, 20, 'shelfR'], [150, 6, 166, 22, 'plant'], [6, 128, 22, 144, 'plant'], [72, 70, 112, 98, 'readingTable'], [132, 40, 146, 54, 'globe']],
-  meeting: [[6, 6, 22, 22, 'plant'], [58, 58, 118, 102, 'mapTable'], [144, 24, 152, 32, 'flagStand']],
+  lab: [[6, 6, 22, 22, 'potionRack'], [64, 6, 124, 22, 'alembic'], [70, 62, 106, 98, 'cauldron'], [144, 24, 158, 38, 'crystal']],
   dev: [[6, 6, 50, 50, 'hearth'], [6, 70, 22, 136, 'workbench'], [150, 6, 168, 20, 'woodpile'], [88, 70, 108, 82, 'anvil'], [132, 28, 146, 42, 'quench']],
   lounge: [[6, 6, 30, 30, 'barrels'], [40, 6, 148, 30, 'counter'], [152, 6, 168, 22, 'plant'], [6, 66, 18, 110, 'fireplace'], [56, 98, 80, 122, 'roundTable'], [104, 66, 128, 90, 'roundTable']],
   desk: [[130, 6, 160, 18, 'cabinet'], [6, 96, 20, 132, 'waitBench'], [6, 146, 20, 160, 'plant'], [6, 6, 20, 20, 'plant'], [56, 44, 112, 62, 'clerkDesk']],
   server: [[24, 6, 128, 18, 'weaponRack'], [6, 120, 24, 156, 'crates'], [50, 66, 72, 80, 'chest'], [100, 92, 112, 104, 'dummy'], [140, 40, 152, 52, 'armorStand']],
-  info: [[28, 6, 60, 22, 'coop'], [6, 140, 22, 156, 'plant'], [34, 46, 50, 62, 'telescope'], [118, 38, 150, 54, 'writingDesk'], [98, 94, 112, 108, 'crystal']],
+  guild: [[28, 6, 60, 22, 'coop'], [6, 140, 22, 156, 'plant'], [34, 46, 50, 62, 'telescope'], [118, 38, 150, 54, 'writingDesk'], [98, 94, 112, 108, 'crystal']],
   elevator: [[140, 6, 152, 18, 'menhir'], [6, 140, 18, 152, 'menhir'], [22, 22, 58, 58, 'portal']],
 }
 const STATIONS = {
   library: [[92, 112, 1], [56, 36, 1], [34, 62, -1], [126, 84, -1], [104, 36, 1], [34, 100, -1], [140, 68, 1], [58, 118, 1]],
-  meeting: [[88, 116, 1], [132, 80, -1], [44, 80, 1], [88, 44, -1], [132, 116, -1], [44, 116, 1], [128, 44, -1], [44, 44, 1]],
+  lab: [[88, 116, 1], [132, 80, -1], [44, 80, 1], [88, 44, -1], [132, 116, -1], [44, 116, 1], [128, 44, -1], [44, 44, 1]],
   dev: [[98, 96, 1], [66, 66, 1], [36, 104, -1], [122, 76, -1], [140, 58, 1], [70, 124, 1], [110, 124, 1], [140, 100, -1]],
   lounge: [[68, 136, 1], [116, 104, 1], [70, 46, 1], [34, 88, -1], [92, 110, -1], [138, 78, -1], [112, 46, 1], [42, 132, 1]],
   desk: [[84, 30, 1], [84, 76, 1], [126, 52, -1], [34, 62, -1], [104, 106, 1], [60, 112, 1], [136, 96, -1], [100, 140, 1]],
   server: [[76, 34, 1], [106, 120, 1], [34, 60, -1], [118, 34, 1], [60, 96, 1], [128, 96, -1], [140, 70, 1], [36, 104, -1]],
-  info: [[64, 54, -1], [105, 124, 1], [134, 70, 1], [76, 36, -1], [126, 100, -1], [36, 96, -1], [70, 120, 1], [140, 114, -1]],
+  guild: [[64, 54, -1], [105, 124, 1], [134, 70, 1], [76, 36, -1], [126, 100, -1], [36, 96, -1], [70, 120, 1], [140, 114, -1]],
   elevator: [[116, 62, -1], [62, 116, 1], [118, 118, 1], [146, 84, -1], [84, 146, 1], [144, 144, 1], [146, 40, -1], [40, 146, 1]],
 }
 const SESSION_COLORS = ['#d64545', '#3b6fd8', '#e0a91f', '#8a4fd0', '#1f9e8f', '#ec7a28', '#e0559a', '#4a5262']
@@ -69,6 +69,7 @@ const CHARACTERS = {
   fable: { name: '마법사', gear: 'wizard' },
 }
 const SERVANT = { name: '시종', gear: 'servant' }
+const CODEX_COSTUMES = { astra: 'opus', sol: 'sonnet', luna: 'haiku', terra: 'fable' }
 const FIXED_WHO = new Set(['사용자', '알림'])
 const STATUS_LABELS = { working: '작업 중', thinking: '고민 중', talking: '말하는 중', received: '요청 받음', waiting: '대기', leaving: '귀환 중', resting: '쉬는 중', sleeping: '자는 중' }
 const STATUS_TONES = {
@@ -219,14 +220,19 @@ function tagOf(office, actor) {
 }
 
 function characterOf(actor) {
+  if (actor.race === 'elf') {
+    const family = /(?:^|-)(astra|sol|luna|terra)(?=-|$)/i.exec(actor.model || '')
+    return CHARACTERS[family ? CODEX_COSTUMES[family[1].toLowerCase()] : 'opus']
+  }
   const family = /opus|sonnet|haiku|fable/i.exec(actor.model || '')
   return family ? CHARACTERS[family[0].toLowerCase()] : actor.main ? CHARACTERS.opus : SERVANT
 }
 
 function styleFor(actor, color) {
   const gear = characterOf(actor).gear
-  if (actor.main) return { body: color, cap: color, cape: shade(color, 0.62), hair: '#4a3426', gear }
-  return { body: color, cap: color, hair: '#3a2b20', gear, apron: true }
+  const elf = actor.race === 'elf'
+  if (actor.main) return { body: color, cap: color, cape: shade(color, 0.62), hair: elf ? '#dbc798' : '#4a3426', gear, elf }
+  return { body: color, cap: color, hair: elf ? '#dbc798' : '#3a2b20', gear, apron: true, elf }
 }
 
 function chosenId(data) {
@@ -455,8 +461,8 @@ function plantTrees(p) {
   return trees.sort((a, b) => a[0] + a[1] - b[0] - b[1])
 }
 
-const WIDE = buildPlan('wide', { library: [0, 0], info: [0, 1], server: [1, 0], dev: [0, 2], desk: [1, 1], meeting: [2, 0], lounge: [1, 2], plaza: [2, 1], elevator: [2, 2] })
-const TALL = buildPlan('tall', { library: [0, 0], info: [0, 1], server: [1, 0], desk: [1, 1], dev: [1, 2], meeting: [2, 1], plaza: [2, 2], lounge: [2, 3], elevator: [3, 2] })
+const WIDE = buildPlan('wide', { library: [0, 0], guild: [0, 1], server: [1, 0], dev: [0, 2], desk: [1, 1], lab: [2, 0], lounge: [1, 2], plaza: [2, 1], elevator: [2, 2] })
+const TALL = buildPlan('tall', { library: [0, 0], guild: [0, 1], server: [1, 0], desk: [1, 1], dev: [1, 2], lab: [2, 1], plaza: [2, 2], lounge: [2, 3], elevator: [3, 2] })
 let plan = WIDE
 
 function camera(p, width, height, dpr = 1) {
@@ -923,16 +929,6 @@ function flame(x, y, t, size = 1) {
   ctx.fill()
 }
 
-function waveFlag(x, y, w, h, t, color) {
-  ctx.beginPath()
-  ctx.moveTo(x, y)
-  for (let i = 0; i <= 6; i++) ctx.lineTo(x + (w * i) / 6, y + Math.sin(t * 5 + i * 0.9) * 1.6 * (i / 6))
-  for (let i = 6; i >= 0; i--) ctx.lineTo(x + (w * i) / 6, y + h + Math.sin(t * 5 + i * 0.9) * 1.6 * (i / 6))
-  ctx.closePath()
-  ctx.fillStyle = color
-  ctx.fill()
-}
-
 function lines3(segments, color, width = 1) {
   ctx.beginPath()
   for (const [a, b] of segments) {
@@ -1023,9 +1019,11 @@ const FLOORS = {
     planks('u', 10, 'rgba(90, 55, 25, 0.24)', 46)
     rug(58, 56, 126, 114, '#6d4aa8', '#e8c25a')
   },
-  meeting() {
-    speckle(70, ['rgba(120, 90, 50, 0.35)', 'rgba(255, 245, 220, 0.4)'], 7)
-    rug(44, 44, 132, 116, '#b8463a', '#f0d27a')
+  lab() {
+    checker(30, 'rgba(40, 30, 70, 0.14)')
+    disk(88, 80, 36, 0, 'rgba(110, 70, 170, 0.2)', 'rgba(190, 150, 255, 0.5)', 1.5)
+    disk(88, 80, 26, 0, null, 'rgba(190, 150, 255, 0.35)', 1)
+    lines3([[[56, 80, 0], [120, 80, 0]], [[88, 48, 0], [88, 112, 0]]], 'rgba(190, 150, 255, 0.25)', 1)
   },
   dev() {
     const segs = []
@@ -1042,7 +1040,7 @@ const FLOORS = {
     checker(29, 'rgba(60, 55, 50, 0.13)')
     lines3([[[WALL_T, 120, 0], [CELL, 120, 0]]], 'rgba(60, 55, 50, 0.1)', 1)
   },
-  info() {
+  guild() {
     planks('v', 14, 'rgba(90, 60, 30, 0.25)', 52)
     disk(42, 54, 22, 0, 'rgba(255, 240, 200, 0.18)')
   },
@@ -1350,8 +1348,11 @@ const LOOKS = {
     merlons.sort((a, b) => a[0] + a[1] - b[0] - b[1])
     for (const [u0, v0, u1, v1] of merlons) prism(u0, v0, u1, v1, WALL_H, WALL_H + 7, '#b5b0a5')
   },
-  info(t) {
+  guild(t) {
     posts([30, 70, 110, 150], '#7a5434', 0)
+    onLeft(36, 64, 16, 42, '#efd9a0', '#9a7a46')
+    lines3([[[LW + 0.3, 40, 24], [LW + 0.3, 48, 34]], [[LW + 0.3, 48, 34], [LW + 0.3, 54, 28]], [[LW + 0.3, 54, 28], [LW + 0.3, 60, 36]]], '#3f6fb5', 1.4)
+    circle(...P(LW + 0.4, 60, 36), 1.4, '#c0392b')
     onLeft(WALL_T, CELL, 40, 43, '#6a4a2e')
     onRight(WALL_T, CELL, 40, 43, '#7a5434')
     windowR(LW + 0.2, 80, 100, 14, 36)
@@ -1363,24 +1364,19 @@ const LOOKS = {
     windowL(RW + 0.2, 124, 144, 14, 36)
     lantern(160, 40, 50, t)
   },
-  meeting(t) {
-    const red = '#c94a3a'
-    const cream = '#f3e6cc'
-    for (let k = 0; WALL_T + k * 14 < CELL; k++) {
-      const a = WALL_T + k * 14
-      const b = Math.min(CELL, a + 14)
-      onLeft(a, b, 0, WALL_H, shade(k % 2 ? red : cream, 0.9))
-      onRight(a, b, 0, WALL_H, k % 2 ? red : cream)
+  lab(t) {
+    stones('rgba(60, 40, 90, 0.3)')
+    const potions = ['#7a4fd0', '#2fa96b', '#d0503a', '#3b8fd8', '#e0b441']
+    for (const z of [30, 46]) {
+      prism(LW, 26, LW + 5, 112, z - 2, z, '#4a3a5e')
+      for (let v = 30, k = z; v < 108; v += 8, k++) prism(LW + 1, v, LW + 4, v + 3, z, z + 7 + (k % 3), potions[k % 5])
     }
-    for (let a = WALL_T; a < CELL; a += 14) {
-      quad(archPts(a, a + 14, WALL_H - 10, WALL_H + 0.01).map(([p, z]) => [LW + 0.2, p, WALL_H * 2 - 10 - z]), '#9e2f25')
-      quad(archPts(a, a + 14, WALL_H - 10, WALL_H + 0.01).map(([p, z]) => [p, RW + 0.2, WALL_H * 2 - 10 - z]), '#b8392e')
-    }
-    lines3([[[LW, LW, 0], [LW, LW, WALL_H]]], DARK_WOOD, 3)
-    onLeft(60, 118, 18, 50, '#efd9a0', '#9a7a46')
-    lines3([[[LW + 0.3, 66, 30], [LW + 0.3, 82, 40]], [[LW + 0.3, 82, 40], [LW + 0.3, 98, 34]], [[LW + 0.3, 98, 34], [LW + 0.3, 112, 44]]], '#3f6fb5', 1.5)
-    lines3([[[LW + 0.3, 88, 24], [LW + 0.3, 94, 30]], [[LW + 0.3, 88, 30], [LW + 0.3, 94, 24]]], '#c0392b', 1.5)
-    banner(70, 92, 16, 52, '#2f62c9', '#f3d36b', t)
+    prism(60, RW, 128, RW + 5, 52, 54, '#4a3a5e')
+    for (let u = 64, k = 0; u < 124; u += 9, k++) prism(u, RW + 1, u + 3, RW + 4, 54, 61 + (k % 3), potions[(k + 2) % 5])
+    const rune = `rgba(190, 150, 255, ${0.55 + 0.3 * Math.sin(t * 2)})`
+    ringR(LW + 0.2, 136, 38, 10, null, rune)
+    ringR(LW + 0.2, 136, 38, 5.5, null, rune)
+    lines3([[[LW + 0.2, 136, 26], [LW + 0.2, 136, 50]], [[LW + 0.2, 126, 38], [LW + 0.2, 146, 38]]], rune, 1.2)
   },
   lounge(t) {
     wainscot('#7a4a2a', 20)
@@ -1736,29 +1732,59 @@ const FURN = {
     ctx.fillStyle = grad
     ctx.fill()
   },
-  mapTable(u0, v0, u1, v1, t, busy) {
-    table(u0, v0, u1, v1, 15, '#7a5434')
-    flat(u0 + 3, v0 + 3, u1 - 3, v1 - 3, 15.2, '#efd9a0', '#c9a66b')
-    lines3([[[u0 + 8, v0 + 30, 15.4], [u0 + 24, v0 + 22, 15.4]], [[u0 + 24, v0 + 22, 15.4], [u0 + 34, v0 + 32, 15.4]], [[u0 + 34, v0 + 32, 15.4], [u1 - 8, v0 + 26, 15.4]]], 'rgba(63, 111, 181, 0.8)', 1.6)
-    for (const [a, b] of [[u0 + 14, v0 + 10], [u0 + 22, v0 + 12], [u1 - 14, v1 - 12]]) {
-      const [x, y] = P(a, b, 15.4)
-      poly([[x, y - 5], [x - 4, y + 1], [x + 4, y + 1]], '#8a7a5a')
-    }
-    const hop = k => (busy ? Math.abs(Math.sin(t * 4 + k * 1.3)) * 4 : 0)
-    const marks = [[u0 + 18, v1 - 12, '#c0392b'], [u1 - 18, v0 + 12, '#2f62c9'], [(u0 + u1) / 2, (v0 + v1) / 2, '#3f8f4f']]
-    marks.forEach(([a, b, c], k) => cyl(a, b, 2.2, 15.3 + hop(k), 21 + hop(k), c))
-    lines3([[[(u0 + u1) / 2 - 5, v1 - 14, 15.5], [(u0 + u1) / 2 + 1, v1 - 8, 15.5]], [[(u0 + u1) / 2 - 5, v1 - 8, 15.5], [(u0 + u1) / 2 + 1, v1 - 14, 15.5]]], '#c0392b', 1.5)
-    for (const [a, b] of [[u0 + 4, v1 - 4], [u1 - 4, v0 + 4]]) {
-      cyl(a, b, 1.3, 15, 21, '#f6efdc')
-      flame(...P(a, b, 22), t, 0.6)
+  potionRack(u0, v0, u1, v1, t) {
+    prism(u0, v0, u1, v1, 0, 46, '#5b4a6e')
+    const colors = ['#7a4fd0', '#2fa96b', '#d0503a', '#3b8fd8', '#e0b441']
+    for (let k = 0; k < 3; k++) {
+      const z = 6 + k * 13
+      wallL(v1 + 0.2, u0 + 2, u1 - 2, z + 7, z + 8.5, '#3a2a4a')
+      wallR(u1 + 0.2, v0 + 2, v1 - 2, z + 7, z + 8.5, '#3a2a4a')
+      for (let a = u0 + 3, i = 0; a < u1 - 4; a += 4.5, i++) wallL(v1 + 0.3, a, a + 3, z, z + 6 + (i % 2) * 2, colors[(i + k) % 5])
+      for (let a = v0 + 3, i = 0; a < v1 - 4; a += 4.5, i++) wallR(u1 + 0.3, a, a + 3, z, z + 6 + (i % 2) * 2, colors[(i + k + 2) % 5])
     }
   },
-  flagStand(u0, v0, u1, v1, t) {
+  alembic(u0, v0, u1, v1, t, busy) {
+    table(u0, v0, u1, v1, 16, '#6a4a30')
+    const m = (v0 + v1) / 2
+    const glass = '#b9d8e6'
+    cyl(u0 + 12, m, 5, 16, 22, glass)
+    cyl(u0 + 12, m, 4.2, 16.2, 19.5, busy ? '#6fe0a0' : '#7fa7d8')
+    cyl(u0 + 12, m, 1.8, 22, 30, glass)
+    line3([u0 + 12, m, 30], [u0 + 34, m, 27], '#9ec3d6', 2)
+    const coil = []
+    for (let k = 0; k < 5; k++) coil.push([[u0 + 26 + k * 3.2, m - 3, 26 - k * 0.6], [u0 + 27.6 + k * 3.2, m + 3, 25.7 - k * 0.6]])
+    lines3(coil, '#9ec3d6', 1.6)
+    line3([u0 + 42, m, 24], [u1 - 8, m, 21], '#9ec3d6', 2)
+    cyl(u1 - 8, m, 4, 16, 21, glass)
+    const level = busy ? 2.5 + 2 * (0.5 + 0.5 * Math.sin(t * 1.4)) : 2
+    cyl(u1 - 8, m, 3.4, 16.2, 16.2 + level, '#a07cf0')
+    if (busy) {
+      const ph = (t * 1.8) % 1
+      circle(...P(u1 - 8, m, 21 - ph * 3), 0.9, `rgba(190, 150, 255, ${1 - ph * 0.6})`)
+      flame(...P(u0 + 5, m + 4, 16.5), t, 0.5)
+    }
+  },
+  cauldron(u0, v0, u1, v1, t, busy) {
     const u = (u0 + u1) / 2
     const v = (v0 + v1) / 2
-    disk(u, v, 4, 0, DARK_WOOD)
-    line3([u, v, 0], [u, v, 50], '#5a4030', 2)
-    waveFlag(...P(u, v, 50), 16, 10, t, '#c94a3a')
+    disk(u, v, 17, 0, '#3d3a36', '#262421', 1.2)
+    lines3([[[u - 13, v - 6, 3], [u + 13, v + 6, 3]], [[u - 13, v + 6, 3], [u + 13, v - 6, 3]]], '#5b3a24', 4)
+    cyl(u, v, 13, 5, 22, '#2d3036')
+    disk(u, v, 14, 22, '#3b3f48', '#17191d', 1.5)
+    const pulse = 0.5 + 0.5 * Math.sin(t * (busy ? 4 : 1.2))
+    disk(u, v, 11, 22.4, busy ? `rgba(120, 240, 150, ${0.75 + 0.2 * pulse})` : 'rgba(80, 150, 100, 0.85)')
+    if (busy) {
+      const [gx, gy] = P(u, v, 26)
+      glowAt(gx, gy, 26, 'rgba(120, 255, 170, 0.3)')
+      for (let k = 0; k < 4; k++) {
+        const ph = (t * 0.8 + k * 0.25) % 1
+        const a = k * 1.9
+        circle(...P(u + Math.cos(a) * 6, v + Math.sin(a) * 6, 22.5 + ph * 12), 1 + (1 - ph) * 1.3, `rgba(190, 255, 205, ${1 - ph})`)
+      }
+      for (const [a, b, s] of [[8, 11, 0.9], [-4, 13, 1.1], [14, 3, 0.8]]) flame(...P(u + a, v + b, 1), t, s)
+    } else {
+      for (const [a, b] of [[6, 12], [-4, 13]]) circle(...P(u + a, v + b, 1), 1.3, '#7a3a1c')
+    }
   },
   counter(u0, v0, u1, v1, t, busy) {
     prism(u0, v0, u1, v1, 0, 18, '#7a4a2a')
@@ -2002,6 +2028,12 @@ function drawPerson(sprite, t, ghost = false) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'alphabetic'
     ctx.fillText('✳', 0, -18)
+  }
+  if (style.elf) {
+    for (const side of [-1, 1]) {
+      poly([[side * 8, -42], [side * 20, -47], [side * 16, -39], [side * 10, -34]], '#f6d7b8', '#a77859')
+      poly([[side * 11, -41], [side * 17, -44], [side * 13, -38]], '#e6a68e')
+    }
   }
   circle(0, -39, 12, '#f6d7b8', '#e2b994')
   ctx.fillStyle = style.hair
@@ -2593,7 +2625,8 @@ function choose(session) {
 
 function renderHeader(office, now) {
   ui.sessionChip.style.background = office ? colorOf(office) : ''
-  ui.sessionChip.textContent = office ? (PHONE ? `#${colorSlot(office) + 1}` : '✳') : '-'
+  ui.sessionChip.classList.toggle('codex', isCodex(office))
+  ui.sessionChip.textContent = office ? chipGlyph(office) : '-'
   ui.sessionTitle.textContent = office ? office.title : '세션 없음'
   ui.groupName.textContent = office ? office.group : ''
   ui.live.textContent = office ? (office.live ? '● LIVE' : `● ${ago(office.last, now)} 활동`) : '● 대기'
@@ -2619,34 +2652,61 @@ function leftOf(window) {
   return Math.round(100 - window.used)
 }
 
+function limitWindows(limits) {
+  return [['주간', limits?.seven_day], ['5시간', limits?.five_hour]].filter(([, window]) => window)
+}
+
+function leastLeft(windows, now) {
+  return Math.min(...windows.filter(([, window]) => window.resets > now).map(([, window]) => leftOf(window)))
+}
+
+function codexLine(codex, now) {
+  const windows = limitWindows(codex)
+  if (!windows.length) return null
+  const least = leastLeft(windows, now)
+  const parts = windows.map(([name, window]) => window.resets > now
+    ? `${name} ${leftOf(window)}% 남음(${clockOf(window.resets, name === '주간')})` : `${name} 초기화됨`)
+  if (now - codex.at > LIMITS_STALE_S) parts.push(`${clockOf(codex.at, now - codex.at > 86400)} 기준`)
+  const line = el('small', 'codex-limits', `Codex ${parts.join(' · ')}`)
+  line.classList.toggle('low', least < 20)
+  line.classList.toggle('out', least < 5)
+  return line
+}
+
 function renderLimits(limits, now) {
-  const windows = [['주간', limits?.seven_day], ['5시간', limits?.five_hour]].filter(([, window]) => window)
+  const windows = limitWindows(limits)
   const sig = JSON.stringify([limits, Math.floor(now / 60)])
   if (sig === limitsSig) return
   limitsSig = sig
-  ui.limits.hidden = windows.length === 0
-  if (!windows.length) return ui.limits.replaceChildren()
-  const live = windows.filter(([, window]) => window.resets > now)
-  const least = Math.min(...live.map(([, window]) => leftOf(window)))
+  const codex = codexLine(limits?.codex, now)
+  ui.limits.hidden = windows.length === 0 && !codex
+  ui.limits.classList.toggle('with-codex', Boolean(codex))
+  if (ui.limits.hidden) return ui.limits.replaceChildren()
+  const least = leastLeft(windows, now)
   ui.limits.classList.toggle('low', least < 20)
   ui.limits.classList.toggle('out', least < 5)
-  const say = ([name, window]) => window.resets > now ? `${name} ${leftOf(window)}% 남음` : `${name} 초기화됨`
-  const [lead, ...rest] = windows
-  const main = el('div', 'limit-main', '')
-  main.append(el('b', '', say(lead)))
-  if (lead[1].resets > now) {
-    const meter = el('span', 'meter')
-    const fill = el('i')
-    fill.style.width = `${leftOf(lead[1])}%`
-    meter.append(fill)
-    main.append(meter)
+  const kids = []
+  if (windows.length) {
+    const say = ([name, window]) => window.resets > now ? `${name} ${leftOf(window)}% 남음` : `${name} 초기화됨`
+    const [lead, ...rest] = windows
+    const main = el('div', 'limit-main', '')
+    main.append(el('b', '', say(lead)))
+    if (lead[1].resets > now) {
+      const meter = el('span', 'meter')
+      const fill = el('i')
+      fill.style.width = `${leftOf(lead[1])}%`
+      meter.append(fill)
+      main.append(meter)
+    }
+    const notes = [
+      lead[1].resets > now ? `${lead[0]} 초기화 ${clockOf(lead[1].resets, lead[0] === '주간')}` : '',
+      ...rest.map(item => item[1].resets > now ? `${say(item)}(${clockOf(item[1].resets, false)})` : say(item)),
+      now - limits.at > LIMITS_STALE_S ? `${clockOf(limits.at, now - limits.at > 86400)} 기준` : '',
+    ].filter(Boolean)
+    kids.push(main, el('small', '', notes.join(' · ')))
   }
-  const notes = [
-    lead[1].resets > now ? `${lead[0]} 초기화 ${clockOf(lead[1].resets, lead[0] === '주간')}` : '',
-    ...rest.map(item => item[1].resets > now ? `${say(item)}(${clockOf(item[1].resets, false)})` : say(item)),
-    now - limits.at > LIMITS_STALE_S ? `${clockOf(limits.at, now - limits.at > 86400)} 기준` : '',
-  ].filter(Boolean)
-  ui.limits.replaceChildren(main, el('small', '', notes.join(' · ')))
+  if (codex) kids.push(codex)
+  ui.limits.replaceChildren(...kids)
 }
 
 function asleep(office) {
@@ -2657,10 +2717,19 @@ function awakeServants(office) {
   return office.actors.slice(1).filter(actor => actor.status !== 'sleeping').length
 }
 
+function isCodex(office) {
+  return Boolean(office) && office.agent === 'codex'
+}
+
+function chipGlyph(office) {
+  if (PHONE) return `#${colorSlot(office) + 1}`
+  return isCodex(office) ? '✦' : '✳'
+}
+
 function renderSessions(data, now) {
   const chosen = chosenId(data)
   const sig = JSON.stringify([
-    data.offices.map(o => [o.sessionId, o.title, o.group, o.color, o.active, ago(o.last, now), awakeServants(o), asleep(o)]),
+    data.offices.map(o => [o.sessionId, o.title, o.group, o.color, o.active, ago(o.last, now), awakeServants(o), asleep(o), isCodex(o)]),
     chosen,
   ])
   if (sig === listSig) return
@@ -2670,7 +2739,7 @@ function renderSessions(data, now) {
     item.type = 'button'
     item.title = `${office.title} · ${office.group}`
     item.dataset.session = office.sessionId
-    const chip = el('span', 'chip', PHONE ? `#${colorSlot(office) + 1}` : '✳')
+    const chip = el('span', `chip${isCodex(office) ? ' codex' : ''}`, chipGlyph(office))
     chip.style.background = colorOf(office)
     const meta = el('span', 'session-meta')
     const servants = awakeServants(office)
@@ -2708,7 +2777,7 @@ function renderPeople(office, now) {
     avatar.style.background = color
     const body = el('div', 'person-body')
     const top = el('div', 'person-top')
-    top.append(el('b', '', PHONE ? `${tagOf(office, actor)} ${actor.name}` : actor.name), el('small', '', [characterOf(actor).name, modelName(actor.model), actor.main ? '' : actor.kind || '에이전트'].filter(Boolean).join(' · ')), el('span', `pill ${actor.status}`, STATUS_LABELS[actor.status] ?? actor.status))
+    top.append(el('b', '', PHONE ? `${tagOf(office, actor)} ${actor.name}` : actor.name), el('small', '', [actor.race === 'elf' ? '엘프' : '', characterOf(actor).name, modelName(actor.model), actor.main ? '' : actor.kind || '에이전트'].filter(Boolean).join(' · ')), el('span', `pill ${actor.status}`, STATUS_LABELS[actor.status] ?? actor.status))
     body.append(top, el('div', 'person-detail', personDetail(actor, now)), el('div', 'person-foot', `도구 ${actor.tools}회 · ${span(now - actor.since)}`))
     node.append(avatar, body)
     return node
@@ -2829,6 +2898,19 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) pollNow()
 })
 window.officeRefresh = pollNow
+if (PHONE) {
+  window.officeClear = data => {
+    selected = null
+    follow = true
+    ui.follow.checked = true
+    lastOrder = []
+    lastGhosts = []
+    lastCards = []
+    ui.canvas.width = ui.canvas.width
+    adopt(data)
+    pollNow()
+  }
+}
 
 ui.canvas.addEventListener('pointermove', hoverAt)
 ui.canvas.addEventListener('pointerdown', hoverAt)
