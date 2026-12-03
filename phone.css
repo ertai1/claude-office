@@ -42,15 +42,19 @@ body.phone {
 
 .phone .limits {
   flex: 1 1 100%;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
   padding: 0 4px;
 }
 
-.phone .limits.with-codex { flex-wrap: wrap; row-gap: 2px; }
-
-.phone .limits .codex-limits { flex: 1 1 100%; }
+.phone .limit-block {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
 
 .phone .relay-button { padding: 7px 12px; }
 

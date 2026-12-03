@@ -94,25 +94,26 @@ body {
 .town-bar .follow { flex: none; padding: 0 6px; white-space: nowrap; }
 
 .limits {
-  flex: none;
+  flex: 0 1 auto;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 18px;
   min-width: 0;
   font-size: 12px;
 }
+
+.limit-block { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 
 .limit-main { display: flex; align-items: center; gap: 8px; }
 .limits b { color: #2f6f4f; white-space: nowrap; }
 .limits small { color: var(--faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .limits .meter { flex: none; width: 64px; height: 6px; border-radius: 3px; background: #e6e9ee; overflow: hidden; }
 .limits .meter i { display: block; height: 100%; background: #3f9b6d; }
-.limits.low b { color: #b8642f; }
-.limits.low .meter i { background: #e08a3c; }
-.limits.out b { color: #c0392b; }
-.limits.out .meter i { background: #d64545; }
-.limits small.codex-limits.low { color: #b8642f; }
-.limits small.codex-limits.out { color: #c0392b; }
+.limit-block.low b { color: #b8642f; }
+.limit-block.low .meter i { background: #e08a3c; }
+.limit-block.out b { color: #c0392b; }
+.limit-block.out .meter i { background: #d64545; }
 
 .session {
   display: flex;
@@ -140,6 +141,8 @@ body {
   background: #fff;
 }
 
+.session.asking { border-color: #e8a13a; background: #fff6e5; }
+
 .chip {
   flex: none;
   width: 30px;
@@ -156,6 +159,7 @@ body {
 .session-meta b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .session-meta small { display: block; color: var(--sub); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .session-meta small.now { color: var(--live); font-weight: 700; }
+.session-meta small.ask { color: #b8642f; font-weight: 700; }
 
 .dot {
   flex: none;

@@ -81,6 +81,7 @@ const LOG_ICONS = { agent: '🌀', say: '💬', error: '😓', prompt: '👤', d
 const BUBBLE_TONES = {
   say: ['#fffdf7', '#ecd9b5', '#3b3b3b'],
   error: ['#fdecec', '#f0b4b4', '#b42323'],
+  ask: ['#fff4e0', '#f0c987', '#8a5a00'],
 }
 
 const ui = {
@@ -2149,6 +2150,7 @@ function line(a, b, color, width) {
 
 function speechFor(actor, now) {
   const bubble = actor.bubble
+  if (bubble && bubble.kind === 'ask') return ['ask', `🙋 ${bubble.text}`, 2]
   if (bubble && bubble.kind === 'error' && now - bubble.at < ERROR_S) return ['error', `😓 ${bubble.text}`, 1]
   if (bubble && bubble.kind === 'say' && (actor.status === 'talking' || actor.status === 'waiting') && now - bubble.at < SAY_S) {
     return ['say', `💬 ${bubble.text}`, actor.main ? 3 : 1]
@@ -2197,7 +2199,7 @@ function cardOf(sprite, cam, now, t) {
   const w = Math.ceil(Math.min(maxW, Math.max(brief ? 0 : compact ? 84 : 120, head, doingW, footW) + pad * 2))
   const h = brief ? 20 : compact ? 32 : 46
   let speech = null
-  const found = mine ? speechFor(actor, now) : null
+  const found = mine || actor.bubble?.kind === 'ask' ? speechFor(actor, now) : null
   if (found) {
     const [tone, text, lines] = found
     ctx.font = `600 ${compact ? 10 : 11}px ${FONT}`
@@ -2660,53 +2662,42 @@ function leastLeft(windows, now) {
   return Math.min(...windows.filter(([, window]) => window.resets > now).map(([, window]) => leftOf(window)))
 }
 
-function codexLine(codex, now) {
-  const windows = limitWindows(codex)
-  if (!windows.length) return null
+function limitBlock(kind, label, windows, at, now) {
+  const say = ([name, window]) => window.resets > now ? `${name} ${leftOf(window)}% 남음` : `${name} 초기화됨`
+  const [lead, ...rest] = windows
+  const block = el('div', `limit-block ${kind}`)
+  const main = el('div', 'limit-main', '')
+  main.append(el('b', '', `${label}${say(lead)}`))
+  if (lead[1].resets > now) {
+    const meter = el('span', 'meter')
+    const fill = el('i')
+    fill.style.width = `${leftOf(lead[1])}%`
+    meter.append(fill)
+    main.append(meter)
+  }
+  const notes = [
+    lead[1].resets > now ? `${lead[0]} 초기화 ${clockOf(lead[1].resets, lead[0] === '주간')}` : '',
+    ...rest.map(item => item[1].resets > now ? `${say(item)}(${clockOf(item[1].resets, false)})` : say(item)),
+    now - at > LIMITS_STALE_S ? `${clockOf(at, now - at > 86400)} 기준` : '',
+  ].filter(Boolean)
   const least = leastLeft(windows, now)
-  const parts = windows.map(([name, window]) => window.resets > now
-    ? `${name} ${leftOf(window)}% 남음(${clockOf(window.resets, name === '주간')})` : `${name} 초기화됨`)
-  if (now - codex.at > LIMITS_STALE_S) parts.push(`${clockOf(codex.at, now - codex.at > 86400)} 기준`)
-  const line = el('small', 'codex-limits', `Codex ${parts.join(' · ')}`)
-  line.classList.toggle('low', least < 20)
-  line.classList.toggle('out', least < 5)
-  return line
+  block.classList.toggle('low', least < 20)
+  block.classList.toggle('out', least < 5)
+  block.append(main, el('small', '', notes.join(' · ')))
+  return block
 }
 
 function renderLimits(limits, now) {
-  const windows = limitWindows(limits)
   const sig = JSON.stringify([limits, Math.floor(now / 60)])
   if (sig === limitsSig) return
   limitsSig = sig
-  const codex = codexLine(limits?.codex, now)
-  ui.limits.hidden = windows.length === 0 && !codex
-  ui.limits.classList.toggle('with-codex', Boolean(codex))
-  if (ui.limits.hidden) return ui.limits.replaceChildren()
-  const least = leastLeft(windows, now)
-  ui.limits.classList.toggle('low', least < 20)
-  ui.limits.classList.toggle('out', least < 5)
-  const kids = []
-  if (windows.length) {
-    const say = ([name, window]) => window.resets > now ? `${name} ${leftOf(window)}% 남음` : `${name} 초기화됨`
-    const [lead, ...rest] = windows
-    const main = el('div', 'limit-main', '')
-    main.append(el('b', '', say(lead)))
-    if (lead[1].resets > now) {
-      const meter = el('span', 'meter')
-      const fill = el('i')
-      fill.style.width = `${leftOf(lead[1])}%`
-      meter.append(fill)
-      main.append(meter)
-    }
-    const notes = [
-      lead[1].resets > now ? `${lead[0]} 초기화 ${clockOf(lead[1].resets, lead[0] === '주간')}` : '',
-      ...rest.map(item => item[1].resets > now ? `${say(item)}(${clockOf(item[1].resets, false)})` : say(item)),
-      now - limits.at > LIMITS_STALE_S ? `${clockOf(limits.at, now - limits.at > 86400)} 기준` : '',
-    ].filter(Boolean)
-    kids.push(main, el('small', '', notes.join(' · ')))
-  }
-  if (codex) kids.push(codex)
-  ui.limits.replaceChildren(...kids)
+  const claude = limitWindows(limits)
+  const codex = limitWindows(limits?.codex)
+  const blocks = []
+  if (claude.length) blocks.push(limitBlock('claude-limits', '', claude, limits.at, now))
+  if (codex.length) blocks.push(limitBlock('codex-limits', 'Codex ', codex, limits.codex.at, now))
+  ui.limits.hidden = blocks.length === 0
+  ui.limits.replaceChildren(...blocks)
 }
 
 function asleep(office) {
@@ -2729,13 +2720,13 @@ function chipGlyph(office) {
 function renderSessions(data, now) {
   const chosen = chosenId(data)
   const sig = JSON.stringify([
-    data.offices.map(o => [o.sessionId, o.title, o.group, o.color, o.active, ago(o.last, now), awakeServants(o), asleep(o), isCodex(o)]),
+    data.offices.map(o => [o.sessionId, o.title, o.group, o.color, o.active, ago(o.last, now), awakeServants(o), asleep(o), isCodex(o), Boolean(o.asking)]),
     chosen,
   ])
   if (sig === listSig) return
   listSig = sig
   ui.sessionList.replaceChildren(...data.offices.map(office => {
-    const item = el('button', `session${office.sessionId === chosen ? ' selected' : ''}${asleep(office) ? ' asleep' : ''}`)
+    const item = el('button', `session${office.sessionId === chosen ? ' selected' : ''}${asleep(office) ? ' asleep' : ''}${office.asking ? ' asking' : ''}`)
     item.type = 'button'
     item.title = `${office.title} · ${office.group}`
     item.dataset.session = office.sessionId
@@ -2743,9 +2734,10 @@ function renderSessions(data, now) {
     chip.style.background = colorOf(office)
     const meta = el('span', 'session-meta')
     const servants = awakeServants(office)
-    const parts = asleep(office) ? [office.group, '🌙 자는 중']
+    const parts = office.asking ? [office.group, '🙋 리퀘스트 대기']
+      : asleep(office) ? [office.group, '🌙 자는 중']
       : [office.group, servants > 0 ? `시종 ${servants}` : '', office.active ? '지금 활동 중' : ago(office.last, now)]
-    meta.append(el('b', '', office.title), el('small', office.active ? 'now' : '', parts.filter(Boolean).join(' · ')))
+    meta.append(el('b', '', office.title), el('small', office.asking ? 'ask' : office.active ? 'now' : '', parts.filter(Boolean).join(' · ')))
     item.append(chip, meta, el('span', `dot${office.active ? ' on' : ''}`))
     item.addEventListener('click', () => choose(office.sessionId))
     return item
@@ -2753,6 +2745,7 @@ function renderSessions(data, now) {
 }
 
 function personDetail(actor, now) {
+  if (actor.bubble?.kind === 'ask') return `🙋 ${actor.bubble.text}`
   switch (actor.status) {
     case 'working': return `${ROOMS[roomOf(actor.room)].icon} ${ROOMS[roomOf(actor.room)].label} · ${actor.detail}`
     case 'thinking': return '💭 고민 중…'
