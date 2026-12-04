@@ -2660,6 +2660,7 @@ function choose(session) {
   follow = false
   ui.follow.checked = false
   listSig = ''
+  stampedFocus = null
   if (state) render(state)
   pollNow()
 }
@@ -2866,7 +2867,7 @@ function render(data) {
   const focus = chosenId(data)
   if (focus !== stampedFocus) {
     stampedFocus = focus
-    for (const sprite of sprites.values()) if (sprite.session === focus) sprite.changed = cardClock()
+    for (const sprite of sprites.values()) if (sprite.session === focus && !sprite.gone) sprite.changed = cardClock()
   }
 }
 
@@ -2971,7 +2972,9 @@ function pagesRepoOf(loc) {
 function reloadedFor(latest) {
   try {
     const seen = JSON.parse(sessionStorage.getItem(BUILD_SEEN_KEY) ?? 'null')
-    return Boolean(seen) && seen.build === latest && Date.now() - seen.at < BUILD_SEEN_MS
+    if (!seen || seen.build !== latest) return false
+    const age = Date.now() - seen.at
+    return age >= 0 && age < BUILD_SEEN_MS
   } catch {
     return false
   }
@@ -2990,7 +2993,11 @@ function showUpdateBar(latest) {
   const bar = el('button', 'update-bar', '새 버전이 있어요 · 눌러서 새로고침')
   bar.type = 'button'
   bar.addEventListener('click', () => {
-    rememberBuild(latest)
+    if (!rememberBuild(latest)) {
+      bar.disabled = true
+      bar.textContent = '이 브라우저에서는 눌러서 새로고침할 수 없어요 · 직접 새로고침해 주세요'
+      return
+    }
     location.reload()
   })
   document.body.append(bar)
@@ -3000,7 +3007,8 @@ async function checkBuild(loc = location) {
   const meta = document.querySelector('meta[name="office-build"]')
   const repo = pagesRepoOf(loc)
   if (!PHONE || !meta || !meta.content || !repo || document.querySelector('.update-bar')) return false
-  if (document.visibilityState === 'hidden' || Date.now() - lastBuildCheck < BUILD_MIN_GAP_MS) return false
+  const gap = Date.now() - lastBuildCheck
+  if (document.visibilityState === 'hidden' || (gap >= 0 && gap < BUILD_MIN_GAP_MS)) return false
   lastBuildCheck = Date.now()
   try {
     const response = await fetch(`https://api.github.com/repos/${repo}/contents/build.txt`, {
