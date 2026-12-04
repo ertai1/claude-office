@@ -325,6 +325,14 @@ body {
   font-size: 13px;
 }
 
+.avatar.codex {
+  width: 36px;
+  height: 36px;
+  margin: -2px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
 .person-body { flex: 1; min-width: 0; }
 .person-top { display: flex; align-items: center; gap: 6px; }
 .person-top b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

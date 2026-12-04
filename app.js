@@ -5,6 +5,12 @@ const RETRY_MS = 2000
 const SPEED = 170
 const SAY_S = 12
 const ERROR_S = 8
+const CARD_SHOW_S = 8
+const CARD_FADE_S = 1
+const BUILD_CHECK_MS = 300000
+const BUILD_MIN_GAP_MS = 120000
+const BUILD_SEEN_KEY = 'office-build-seen'
+const BUILD_SEEN_MS = 180000
 const FONT = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif'
 const CELL = 180
 const ROAD = 32
@@ -113,6 +119,8 @@ let selected = null
 let listSig = ''
 let logSig = ''
 let placeDirect = true
+let stampedFocus = null
+let lastBuildCheck = 0
 let portalPower = 0
 let view = { dpr: 1, scale: 1, ox: 0, oy: 0, width: 0, height: 0 }
 let timer = 0
@@ -665,7 +673,13 @@ function syncActors(offices) {
     sprite.color = colorOf(office)
     sprite.title = office.title
     sprite.tag = tagOf(office, actor)
+    const returning = sprite.gone
     sprite.gone = false
+    const signature = `${actor.status}|${room}|${actor.bubble?.kind ?? ''}|${actor.bubble?.at ?? ''}`
+    if (returning || sprite.signature !== signature) {
+      sprite.signature = signature
+      sprite.changed = cardClock()
+    }
     if (sprite.room !== room || sprite.slot !== index) {
       sprite.path = reroute(sprite, room, target)
       sprite.room = room
@@ -675,6 +689,7 @@ function syncActors(offices) {
   for (const sprite of sprites.values()) {
     if (seen.has(sprite.id) || sprite.gone) continue
     sprite.gone = true
+    sprite.changed = cardClock()
     sprite.path = reroute(sprite, 'elevator', plan.spawn)
     sprite.room = 'elevator'
     sprite.slot = -1
@@ -2259,11 +2274,30 @@ function plateLayout(cam) {
   return Object.entries(plan.rooms).map(([key, room]) => plateOf(key, room, cam, counts[key] ?? 0))
 }
 
+function cardClock() {
+  return performance.now() / 1000
+}
+
+function cardFade(sprite, focus, now, clock) {
+  const bubble = sprite.data.bubble
+  if (bubble && bubble.kind === 'ask') return 1
+  if (sprite.session === focus && speechFor(sprite.data, now)) return 1
+  if (!Number.isFinite(sprite.changed)) return 1
+  const left = CARD_SHOW_S - (clock - sprite.changed)
+  return left <= 0 ? 0 : Math.min(1, left / CARD_FADE_S)
+}
+
 function cardLayout(cam, now, t) {
   const focus = focusId()
-  const list = [...sprites.values()].filter(sprite => sprite.data && sprite.alpha > 0.05 && (sprite.data.main || sprite.session === focus))
-    .sort((p, q) => Number(q.session === focus) - Number(p.session === focus) || Number(Boolean(q.data.main)) - Number(Boolean(p.data.main)) || q.x + q.y - (p.x + p.y))
-  const cards = list.map(sprite => cardOf(sprite, cam, now, t))
+  const clock = cardClock()
+  const fades = new Map()
+  const list = [...sprites.values()].filter(sprite => {
+    if (!sprite.data || sprite.alpha <= 0.05 || !(sprite.data.main || sprite.session === focus)) return false
+    const fade = cardFade(sprite, focus, now, clock)
+    fades.set(sprite, fade)
+    return fade > 0
+  }).sort((p, q) => Number(q.session === focus) - Number(p.session === focus) || Number(Boolean(q.data.main)) - Number(Boolean(p.data.main)) || q.x + q.y - (p.x + p.y))
+  const cards = list.map(sprite => ({ ...cardOf(sprite, cam, now, t), fade: fades.get(sprite) }))
   const items = cards.map(card => {
     const [ax, ay] = toScreen(cam, card.sprite.x, card.sprite.y, BODY_H + 12)
     const [, fy] = toScreen(cam, card.sprite.x, card.sprite.y)
@@ -2301,13 +2335,17 @@ function drawPlate(plate) {
   ctx.textBaseline = 'alphabetic'
 }
 
+function diamond(cx, cy, r, fill) {
+  poly([[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]], fill)
+}
+
 function drawCard(card, t) {
   const { actor, compact, pad } = card
   const w = card.cw
   const x = card.x + (card.w - w) / 2
   const style = styleFor(actor, card.sprite.color)
   ctx.save()
-  ctx.globalAlpha = Math.max(0, Math.min(1, card.sprite.alpha))
+  ctx.globalAlpha = Math.max(0, Math.min(1, card.sprite.alpha)) * (card.fade ?? 1)
   if (card.moved) {
     const below = card.y > card.fy
     ctx.strokeStyle = 'rgba(70, 60, 40, 0.7)'
@@ -2341,7 +2379,8 @@ function drawCard(card, t) {
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
   const row1 = top + 10
-  circle(x + pad + 3, row1, 3.2, style.body)
+  if (actor.race === 'elf') diamond(x + pad + 3, row1, 4.6, style.body)
+  else circle(x + pad + 3, row1, 3.2, style.body)
   ctx.font = `700 ${compact ? 10 : 11}px ${FONT}`
   ctx.fillStyle = '#2b2f38'
   ctx.fillText(card.name, x + pad + 10, row1 + 0.5)
@@ -2764,13 +2803,18 @@ function renderPeople(office, now) {
   const sleeping = actors.filter(actor => actor.status === 'sleeping').length
   const awake = actors.length - sleeping
   ui.headcount.textContent = [awake ? `${awake}명 활동 중` : '', sleeping ? `${sleeping}명 자는 중` : ''].filter(Boolean).join(' · ') || '0명 활동 중'
+  const codex = isCodex(office)
   ui.people.replaceChildren(...actors.map(actor => {
     const node = el('div', 'person')
-    const avatar = el('div', 'avatar', actor.main ? '✳' : (actor.kind || '?')[0].toUpperCase())
+    const elf = codex && actor.main
+    const avatar = el('div', `avatar${elf ? ' codex' : ''}`, actor.main ? (elf ? '✦' : '✳') : (actor.kind || '?')[0].toUpperCase())
     avatar.style.background = color
     const body = el('div', 'person-body')
     const top = el('div', 'person-top')
-    top.append(el('b', '', PHONE ? `${tagOf(office, actor)} ${actor.name}` : actor.name), el('small', '', [actor.race === 'elf' ? '엘프' : '', characterOf(actor).name, modelName(actor.model), actor.main ? '' : actor.kind || '에이전트'].filter(Boolean).join(' · ')), el('span', `pill ${actor.status}`, STATUS_LABELS[actor.status] ?? actor.status))
+    const phoneMain = PHONE && actor.main
+    const heading = !PHONE ? actor.name : phoneMain ? `${tagOf(office, actor)} ${characterOf(actor).name}` : `${tagOf(office, actor)} ${actor.name}`
+    const traits = [actor.race === 'elf' ? '엘프' : '', phoneMain ? '' : characterOf(actor).name, modelName(actor.model), actor.main ? '' : actor.kind || '에이전트']
+    top.append(el('b', '', heading), el('small', '', traits.filter(Boolean).join(' · ')), el('span', `pill ${actor.status}`, STATUS_LABELS[actor.status] ?? actor.status))
     body.append(top, el('div', 'person-detail', personDetail(actor, now)), el('div', 'person-foot', `도구 ${actor.tools}회 · ${span(now - actor.since)}`))
     node.append(avatar, body)
     return node
@@ -2819,6 +2863,11 @@ function render(data) {
   renderLog(office)
   renderLimits(data.limits, now)
   syncActors(data.offices)
+  const focus = chosenId(data)
+  if (focus !== stampedFocus) {
+    stampedFocus = focus
+    for (const sprite of sprites.values()) if (sprite.session === focus) sprite.changed = cardClock()
+  }
 }
 
 function schedule(ms) {
@@ -2912,6 +2961,68 @@ ui.canvas.addEventListener('pointerleave', event => {
   hover = null
   pointer = null
 })
+
+function pagesRepoOf(loc) {
+  const host = /^([a-z0-9-]+)\.github\.io$/i.exec(loc.hostname)
+  const name = loc.pathname.split('/')[1] ?? ''
+  return host && /^[\w-]+$/.test(name) ? `${host[1]}/${name}` : ''
+}
+
+function reloadedFor(latest) {
+  try {
+    const seen = JSON.parse(sessionStorage.getItem(BUILD_SEEN_KEY) ?? 'null')
+    return Boolean(seen) && seen.build === latest && Date.now() - seen.at < BUILD_SEEN_MS
+  } catch {
+    return false
+  }
+}
+
+function rememberBuild(latest) {
+  try {
+    sessionStorage.setItem(BUILD_SEEN_KEY, JSON.stringify({ build: latest, at: Date.now() }))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function showUpdateBar(latest) {
+  const bar = el('button', 'update-bar', '새 버전이 있어요 · 눌러서 새로고침')
+  bar.type = 'button'
+  bar.addEventListener('click', () => {
+    rememberBuild(latest)
+    location.reload()
+  })
+  document.body.append(bar)
+}
+
+async function checkBuild(loc = location) {
+  const meta = document.querySelector('meta[name="office-build"]')
+  const repo = pagesRepoOf(loc)
+  if (!PHONE || !meta || !meta.content || !repo || document.querySelector('.update-bar')) return false
+  if (document.visibilityState === 'hidden' || Date.now() - lastBuildCheck < BUILD_MIN_GAP_MS) return false
+  lastBuildCheck = Date.now()
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/contents/build.txt`, {
+      headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+    })
+    if (!response.ok) return false
+    const latest = (await response.text()).trim()
+    if (!/^[0-9a-f]{12}$/.test(latest) || latest === meta.content || reloadedFor(latest)) return false
+    if (!document.querySelector('.update-bar')) showUpdateBar(latest)
+    return true
+  } catch {
+    return false
+  }
+}
+
+if (PHONE) {
+  setTimeout(checkBuild, 5000)
+  setInterval(checkBuild, BUILD_CHECK_MS)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkBuild()
+  })
+}
 
 new ResizeObserver(layout).observe(ui.wrap)
 layout()

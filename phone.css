@@ -255,3 +255,19 @@ body.phone {
 
   .phone .legend { grid-template-columns: 1fr 1fr; }
 }
+
+.phone .update-bar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 30;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #2b2f38;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
